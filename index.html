@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>أنوار الهدى | Onyx Diamond V53</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+  <style>
+    :root {
+      --bg: #02040a; --card: #0d1117; --gold: #f59e0b;
+      --gold-glow: rgba(245, 158, 11, 0.4);
+      --cyan: #00d2ff; --fb: #1877f2; --border: rgba(255, 255, 255, 0.08); --text: #f1f5f9;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      background-image: radial-gradient(circle at 50% -20%, #1e293b 0%, var(--bg) 80%);
+    }
+
+    /* ═══════════════════════════════════════
+       شاشة الدخول
+    ═══════════════════════════════════════ */
+    #intro {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      z-index: 10000;
+      transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    .intro-content { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; }
+    .main-icon-intro {
+      font-size: 110px; color: var(--gold);
+      filter: drop-shadow(0 0 25px var(--gold-glow));
+      margin-bottom: 25px; display: block;
+      animation: mosqueFloat 3s infinite ease-in-out;
+    }
+    @keyframes mosqueFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    #adm-status-intro {
+      display: none; color: #22c55e; font-weight: 900;
+      margin-top: 20px; font-size: 16px;
+      animation: fadeInAnim 0.5s;
+      padding: 10px 25px; background: rgba(34,197,94,0.1);
+      border-radius: 50px; border: 1px solid #22c55e;
+      box-shadow: 0 0 15px rgba(34,197,94,0.2);
+    }
+    @keyframes fadeInAnim { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ═══════════════════════════════════════
+       الهيدر
+    ═══════════════════════════════════════ */
+    header {
+      padding: 15px 20px;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 1000;
+      height: 65px;
+    }
+    .back-btn-ui {
+      display: none; align-items: center; justify-content: center;
+      width: 42px; height: 42px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border); border-radius: 50%;
+      cursor: pointer; color: white; transition: 0.3s;
+      -webkit-appearance: none; flex-shrink: 0;
+    }
+    .back-btn-ui:active { transform: scale(0.8); background: var(--cyan); }
+    .online-indicator {
+      font-size: 11px; font-weight: 800; color: #4ade80;
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(74, 222, 128, 0.1);
+      padding: 4px 12px; border-radius: 20px;
+      border: 1px solid rgba(74, 222, 128, 0.2);
+    }
+
+    .btn-lux {
+      background: linear-gradient(180deg, var(--gold), #b8860b);
+      color: #000; border: none; padding: 16px 35px;
+      border-radius: 50px; font-weight: 900; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      font-size: 18px; width: 100%; max-width: 350px;
+      font-family: 'Cairo', sans-serif;
+      min-height: 48px;
+    }
+    .btn-lux:active { transform: scale(0.96); }
+
+    /* ═══════════════════════════════════════
+       الصفحات
+    ═══════════════════════════════════════ */
+    .page {
+      display: none; padding: 15px;
+      animation: pageIn 0.4s ease forwards;
+      min-height: calc(100vh - 65px);
+      flex-direction: column;
+    }
+    .active-page { display: flex; }
+    @keyframes pageIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .card {
+      background: var(--card); border-radius: 25px;
+      padding: 20px; border: 1px solid var(--border);
+      margin-bottom: 15px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    /* ═══════════════════════════════════════
+       القائمة الرئيسية
+    ═══════════════════════════════════════ */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .menu-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 22px 12px; border-radius: 25px;
+      text-align: center; cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      min-height: 100px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px;
+      -webkit-user-select: none; user-select: none;
+    }
+    .menu-item:active { transform: scale(0.94); border-color: var(--gold); }
+    .menu-item i { font-size: 32px; color: var(--gold); display: block; }
+
+    /* ═══════════════════════════════════════
+       زر تواصل معنا
+    ═══════════════════════════════════════ */
+    .contact-btn {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; width: 100%; margin-top: 14px;
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      border: none; border-radius: 18px; padding: 13px 20px;
+      color: #fff; font-family: 'Cairo', sans-serif;
+      font-weight: 900; font-size: 15px; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 20px rgba(37,211,102,0.25);
+      min-height: 48px; text-decoration: none;
+    }
+    .contact-btn:active { transform: scale(0.96); }
+    .contact-btn i { font-size: 18px; }
+
+    /* ═══════════════════════════════════════
+       لوحة المتصدرين - تصميم جديد
+    ═══════════════════════════════════════ */
+    .ist-header-section { text-align: center; padding: 0 0 16px 0; }
+    .ist-section-label {
+      font-size: 11px; font-weight: 800;
+      letter-spacing: 3px; color: #475569;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .ist-title { font-size: 20px; font-weight: 900; color: var(--gold); margin: 0 0 4px 0; }
+    .ist-date-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; color: #64748b;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px; padding: 3px 12px;
+    }
+
+    /* منصة المتصدرين الجديدة */
+    .podium-stage {
+      display: flex; justify-content: center;
+      align-items: flex-end; gap: 8px;
+      padding: 10px 5px 0 5px; margin-bottom: 10px;
+    }
+    .podium-col {
+      display: flex; flex-direction: column;
+      align-items: center; flex: 1; max-width: 33%;
+    }
+
+    /* الأفاتار */
+    .podium-avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 900;
+      margin-bottom: 6px; position: relative;
+      border: 2px solid rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    .podium-col.first .podium-avatar {
+      width: 68px; height: 68px; font-size: 26px;
+      background: linear-gradient(145deg, #3d2000, #1a0d00);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 24px rgba(245,158,11,0.5), inset 0 0 12px rgba(245,158,11,0.1);
+    }
+    .podium-col.second .podium-avatar {
+      background: linear-gradient(145deg, #1e2d40, #0d1829);
+      border: 2px solid #94a3b8;
+      box-shadow: 0 0 12px rgba(148,163,184,0.3);
+    }
+    .podium-col.third .podium-avatar {
+      background: linear-gradient(145deg, #2a1500, #150a00);
+      border: 2px solid #92400e;
+      box-shadow: 0 0 10px rgba(146,64,14,0.3);
+    }
+
+    /* شارة الترتيب العلوية */
+    .rank-badge-top {
+      position: absolute; top: -10px; left: 50%;
+      transform: translateX(-50%);
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 900;
+      border: 2px solid #0d1117;
+    }
+    .rank-badge-top.r1 { background: linear-gradient(135deg, #f59e0b, #b8860b); color: #000; }
+    .rank-badge-top.r2 { background: linear-gradient(135deg, #94a3b8, #475569); color: #fff; }
+    .rank-badge-top.r3 { background: linear-gradient(135deg, #cd7f32, #78350f); color: #fff; }
+
+    /* الأحرف الأولى في الأفاتار */
+    .avatar-initials {
+      font-family: 'Cairo', sans-serif; font-weight: 900;
+      text-align: center; line-height: 1;
+    }
+    .podium-col.first .avatar-initials { font-size: 22px; color: #fde68a; }
+    .podium-col.second .avatar-initials { font-size: 18px; color: #cbd5e1; }
+    .podium-col.third .avatar-initials { font-size: 18px; color: #d97706; }
+
+    /* الاسم */
+    .podium-name-text {
+      font-size: 11px; font-weight: 800; color: #cbd5e1;
+      text-align: center; margin-bottom: 4px;
+      white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; max-width: 95%;
+    }
+    .podium-col.first .podium-name-text { color: var(--gold); font-size: 13px; }
+
+    /* شارة العدد */
+    .podium-count-badge {
+      font-size: 10px; font-weight: 900;
+      padding: 3px 10px; border-radius: 20px; margin-bottom: 8px;
+      direction: ltr; letter-spacing: 0.5px;
+    }
+    .podium-col.first .podium-count-badge {
+      background: rgba(245,158,11,0.15); color: var(--gold);
+      border: 1px solid rgba(245,158,11,0.4);
+    }
+    .podium-col.second .podium-count-badge {
+      background: rgba(148,163,184,0.1); color: #94a3b8;
+      border: 1px solid rgba(148,163,184,0.3);
+    }
+    .podium-col.third .podium-count-badge {
+      background: rgba(146,64,14,0.1); color: #cd7f32;
+      border: 1px solid rgba(146,64,14,0.4);
+    }
+
+    /* قاعدة المنصة */
+    .podium-base {
+      width: 100%; border-radius: 10px 10px 5px 5px;
+      display: flex; align-items: center;
+      justify-content: center;
+    }
+    .podium-col.first .podium-base {
+      height: 70px;
+      background: linear-gradient(180deg, #92660a, #5c3f05);
+      box-shadow: 0 -2px 0 rgba(245,158,11,0.4);
+    }
+    .podium-col.second .podium-base {
+      height: 50px;
+      background: linear-gradient(180deg, #3a4a5c, #1e2938);
+    }
+    .podium-col.third .podium-base {
+      height: 35px;
+      background: linear-gradient(180deg, #6b2f0a, #3a1505);
+    }
+    .podium-rank-label {
+      font-size: 13px; font-weight: 900; direction: ltr;
+    }
+    .podium-col.first .podium-rank-label { color: #fde68a; font-size: 16px; }
+    .podium-col.second .podium-rank-label { color: #94a3b8; }
+    .podium-col.third .podium-rank-label { color: #cd7f32; }
+
+    /* شريط الإجمالي */
+    .total-ist-bar {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(245,158,11,0.15);
+      border-radius: 16px; padding: 10px 18px; margin-top: 10px;
+    }
+    .total-ist-label { font-size: 12px; color: #64748b; font-weight: 700; }
+    .total-ist-num {
+      font-size: 22px; font-weight: 900; color: var(--gold);
+      font-family: monospace; direction: ltr;
+    }
+
+    /* قائمة المتصدرين الموسّعة (4-10) */
+    .leaderboard-list { margin-top: 10px; }
+    .lb-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 8px; transition: border-color 0.2s;
+    }
+    .lb-row:hover { border-color: rgba(245,158,11,0.2); }
+    .lb-rank-num {
+      font-size: 14px; font-weight: 900;
+      color: #475569; width: 22px; text-align: center;
+      direction: ltr; flex-shrink: 0;
+    }
+    .lb-avatar-mini {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b, #0d1117);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900; color: #94a3b8;
+      flex-shrink: 0;
+    }
+    .lb-name { font-size: 13px; font-weight: 700; color: #cbd5e1; flex: 1; }
+    .lb-count {
+      font-size: 12px; font-weight: 900; color: #475569;
+      direction: ltr; letter-spacing: 0.5px;
+    }
+
+    /* ═══════════════════════════════════════
+       الدوائر المضيئة (استغفار + تسبيح)
+    ═══════════════════════════════════════ */
+    .glowing-circle {
+      width: 185px; height: 185px; border-radius: 50%;
+      border: 8px solid var(--card);
+      border-top-color: var(--gold); border-bottom-color: var(--cyan);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: var(--card);
+      box-shadow: 0 0 30px rgba(0, 210, 255, 0.1);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      margin: 12px auto;
+      -webkit-user-select: none; user-select: none;
+      min-width: 160px; min-height: 160px;
+    }
+    .glowing-circle:active {
+      transform: scale(0.92);
+      box-shadow: 0 0 60px var(--gold-glow);
+    }
+    .glowing-circle h1 {
+      font-size: 55px; margin: 0; color: #fff;
+      font-family: monospace; pointer-events: none;
+    }
+    .glowing-circle span { pointer-events: none; }
+
+    /* الأرقام النيون */
+    .neon-num {
+      font-family: monospace; font-size: 65px; font-weight: 900;
+      color: #fff; text-shadow: 0 0 25px var(--cyan); text-align: center;
+    }
+
+    /* ═══════════════════════════════════════
+       قضاء الصلوات
+    ═══════════════════════════════════════ */
+    .qaza-card {
+      background: var(--card); border-radius: 20px;
+      padding: 18px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .qaza-header {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .qaza-title { font-weight: 900; font-size: 16px; color: var(--gold); }
+    .qaza-count { font-size: 13px; color: #94a3b8; }
+    .qaza-progress-bg {
+      width: 100%; height: 8px; background: #000;
+      border-radius: 10px; margin: 10px 0; overflow: hidden;
+    }
+    .qaza-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      transition: width 0.4s ease; border-radius: 10px;
+    }
+    .qaza-btn-row { display: flex; gap: 10px; margin-top: 8px; }
+    .qaza-btn-done {
+      flex: 1; background: #22c55e; color: #000;
+      border: none; border-radius: 14px;
+      font-weight: 900; font-size: 13px;
+      cursor: pointer; min-height: 44px;
+      font-family: 'Cairo', sans-serif;
+      transition: transform 0.15s;
+    }
+    .qaza-btn-done:active { transform: scale(0.95); }
+    .qaza-btn-undo {
+      width: 50px; background: #334155; color: #fff;
+      border: none; border-radius: 14px;
+      font-weight: 900; font-size: 16px;
+      cursor: pointer; min-height: 44px;
+      font-family: 'Cairo', sans-serif;
+      transition: transform 0.15s;
+    }
+    .qaza-btn-undo:active { transform: scale(0.95); }
+
+    /* ═══════════════════════════════════════
+       دعاء المريض
+    ═══════════════════════════════════════ */
+    .name-black-box {
+      color: #000; background: var(--gold);
+      padding: 3px 12px; border-radius: 8px;
+      font-weight: 900; display: inline-block; margin: 5px;
+    }
+    .prayer-text-max {
+      font-size: 18px; line-height: 2.1; color: #fff;
+      text-align: justify;
+      background: rgba(0,0,0,0.4); padding: 20px;
+      border-radius: 20px; border: 1px solid var(--cyan);
+    }
+
+    /* ═══════════════════════════════════════
+       ملاحظات المريض
+    ═══════════════════════════════════════ */
+    .patient-note-published {
+      background: rgba(0,210,255,0.06);
+      border: 1px solid rgba(0,210,255,0.25);
+      border-radius: 18px; padding: 16px;
+      margin-bottom: 12px;
+    }
+    .patient-note-published-label {
+      font-size: 10px; font-weight: 900; letter-spacing: 2px;
+      color: var(--cyan); text-transform: uppercase; margin-bottom: 8px;
+    }
+    .patient-note-text {
+      font-size: 14px; line-height: 1.9; color: #cbd5e1;
+    }
+    /* أدمن: بطاقة إدارة الملاحظة */
+    .admin-note-card {
+      background: rgba(245,158,11,0.05);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 16px; padding: 14px;
+      margin-bottom: 10px;
+    }
+    .admin-note-status-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .note-status-badge {
+      font-size: 10px; font-weight: 900; padding: 3px 10px;
+      border-radius: 20px; letter-spacing: 1px;
+    }
+    .note-status-badge.published { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+    .note-status-badge.draft { background: rgba(100,116,139,0.15); color: #64748b; border: 1px solid rgba(100,116,139,0.3); }
+    .admin-note-actions { display: flex; gap: 8px; }
+    .btn-publish-note {
+      flex: 1; background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff; border: none; border-radius: 12px;
+      font-weight: 900; font-size: 13px; cursor: pointer;
+      min-height: 40px; font-family: 'Cairo', sans-serif;
+      transition: transform 0.15s;
+    }
+    .btn-publish-note:active { transform: scale(0.96); }
+    .btn-unpublish-note {
+      flex: 1; background: rgba(100,116,139,0.2);
+      color: #94a3b8; border: 1px solid rgba(100,116,139,0.3);
+      border-radius: 12px; font-weight: 900; font-size: 13px;
+      cursor: pointer; min-height: 40px;
+      font-family: 'Cairo', sans-serif; transition: transform 0.15s;
+    }
+    .btn-unpublish-note:active { transform: scale(0.96); }
+    .btn-delete-note {
+      width: 44px; background: rgba(239,68,68,0.1);
+      color: #ef4444; border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 12px; font-weight: 900; font-size: 16px;
+      cursor: pointer; min-height: 40px;
+      font-family: 'Cairo', sans-serif; transition: transform 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-delete-note:active { transform: scale(0.96); }
+
+    /* سورة الفاتحة */
+    .quran-text {
+      font-family: 'Amiri', serif; font-size: 22px;
+      line-height: 2.5; color: var(--gold);
+      background: rgba(0,0,0,0.5); padding: 25px;
+      border-radius: 25px; border: 1px solid var(--gold);
+      text-align: center;
+    }
+
+    /* أزرار الإعجاب */
+    .btn-action-pro {
+      flex: 1; padding: 12px 8px;
+      border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); color: #888;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; min-height: 44px;
+      font-family: 'Cairo', sans-serif;
+    }
+    .btn-action-pro.active-like {
+      color: #fff; background: var(--fb); border-color: var(--fb);
+      box-shadow: 0 0 12px rgba(24, 119, 242, 0.3);
+    }
+    .btn-action-pro.active-done {
+      color: #fff; background: #22c55e; border-color: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.3);
+    }
+    .zekr-btn-container {
+      display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+    }
+
+    /* ═══════════════════════════════════════
+       الاستفتاءات
+    ═══════════════════════════════════════ */
+    .poll-empty-state {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 20px; text-align: center;
+    }
+    .poll-empty-icon {
+      font-size: 60px; color: #1e293b; margin-bottom: 20px;
+    }
+    .poll-empty-text {
+      font-size: 16px; font-weight: 700; color: #475569;
+      line-height: 1.8;
+    }
+
+    /* بطاقة الاستفتاء */
+    .poll-card {
+      background: var(--card);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 22px; padding: 20px;
+      margin-bottom: 15px;
+    }
+    .poll-question {
+      font-size: 17px; font-weight: 900; color: #f1f5f9;
+      margin-bottom: 16px; line-height: 1.7;
+    }
+    .poll-option-btn {
+      width: 100%; background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 14px 16px;
+      margin-bottom: 10px; cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      text-align: right; color: #cbd5e1;
+      font-family: 'Cairo', sans-serif; font-weight: 700;
+      font-size: 14px; min-height: 50px;
+      display: flex; align-items: center; gap: 10px;
+      position: relative; overflow: hidden;
+    }
+    .poll-option-btn:active { transform: scale(0.98); }
+    .poll-option-btn.voted {
+      border-color: var(--gold);
+      background: rgba(245,158,11,0.07);
+    }
+    .poll-option-btn.voted-other {
+      border-color: rgba(255,255,255,0.12);
+    }
+    /* شريط النتائج */
+    .poll-result-bar {
+      position: absolute; top: 0; right: 0; bottom: 0;
+      background: rgba(245,158,11,0.1); border-radius: 13px;
+      transition: width 0.5s ease; pointer-events: none;
+      left: auto;
+    }
+    .poll-option-text { position: relative; z-index: 1; flex: 1; }
+    .poll-option-pct {
+      position: relative; z-index: 1;
+      font-size: 13px; font-weight: 900; color: var(--gold);
+      direction: ltr; min-width: 36px; text-align: left;
+    }
+    .poll-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 12px; padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .poll-votes-count {
+      font-size: 11px; color: #475569; font-weight: 700;
+    }
+    .poll-voted-badge {
+      font-size: 11px; font-weight: 900; color: #22c55e;
+      background: rgba(34,197,94,0.1); padding: 3px 10px;
+      border-radius: 20px; border: 1px solid rgba(34,197,94,0.3);
+    }
+
+    /* نموذج إنشاء استفتاء (أدمن) */
+    .poll-admin-box { margin-bottom: 16px; }
+    .poll-option-input-row {
+      display: flex; gap: 8px; margin-bottom: 8px;
+    }
+    .poll-option-input-row input { margin-bottom: 0; }
+    .btn-add-option {
+      background: rgba(0,210,255,0.1); border: 1px solid rgba(0,210,255,0.3);
+      color: var(--cyan); border-radius: 12px; padding: 0 16px;
+      cursor: pointer; font-family: 'Cairo', sans-serif;
+      font-weight: 900; font-size: 13px; min-height: 44px;
+      white-space: nowrap; transition: transform 0.15s;
+    }
+    .btn-add-option:active { transform: scale(0.96); }
+    .btn-delete-poll {
+      width: 100%; background: rgba(239,68,68,0.1);
+      color: #ef4444; border: 1px solid rgba(239,68,68,0.25);
+      border-radius: 14px; padding: 11px;
+      cursor: pointer; font-family: 'Cairo', sans-serif;
+      font-weight: 900; font-size: 13px; min-height: 44px;
+      margin-top: 10px; transition: transform 0.15s;
+    }
+    .btn-delete-poll:active { transform: scale(0.96); }
+
+    /* ═══════════════════════════════════════
+       الحقول
+    ═══════════════════════════════════════ */
+    input, textarea {
+      width: 100%; background: #020617;
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; color: white;
+      margin-bottom: 10px;
+      outline: none; font-family: 'Cairo', sans-serif;
+      font-size: max(16px, 15px);
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus {
+      border-color: rgba(245,158,11,0.4);
+    }
+    textarea { resize: none; min-height: 80px; }
+
+    .admin-only { display: none; }
+
+    /* ═══════════════════════════════════════
+       نافذة القبول
+    ═══════════════════════════════════════ */
+    .modal-accept {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.95); z-index: 20000;
+      display: none; align-items: center;
+      justify-content: center; flex-direction: column;
+      text-align: center; padding: 20px;
+    }
+
+    /* ═══════════════════════════════════════
+       بوصلة القبلة - تصميم جديد احترافي
+    ═══════════════════════════════════════ */
+    .qibla-wrapper {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      flex: 1; gap: 24px; padding: 10px 0;
+    }
+
+    /* حلقة البوصلة الخارجية */
+    .qibla-compass-ring {
+      position: relative; width: 280px; height: 280px;
+    }
+    .compass-outer-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        #1a2332 0deg, #243040 45deg, #1a2332 90deg,
+        #243040 135deg, #1a2332 180deg, #243040 225deg,
+        #1a2332 270deg, #243040 315deg, #1a2332 360deg
+      );
+      border: 2px solid rgba(245,158,11,0.3);
+      box-shadow:
+        0 0 0 1px rgba(0,0,0,0.5),
+        0 0 50px rgba(0,0,0,0.9),
+        inset 0 0 40px rgba(0,0,0,0.7);
+    }
+    /* علامات الدرجات */
+    .compass-ticks {
+      position: absolute; inset: 0; border-radius: 50%;
+    }
+    .compass-face {
+      position: absolute; inset: 14px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #1a2840, #060c18);
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+    }
+    /* اتجاهات البوصلة */
+    .compass-dir {
+      position: absolute; font-weight: 900; z-index: 3;
+      font-family: 'Cairo', sans-serif;
+    }
+    .compass-dir.N {
+      top: 18px; left: 50%; transform: translateX(-50%);
+      font-size: 14px; color: #ef4444;
+      text-shadow: 0 0 10px rgba(239,68,68,0.6);
+    }
+    .compass-dir.S {
+      bottom: 18px; left: 50%; transform: translateX(-50%);
+      font-size: 12px; color: #64748b;
+    }
+    .compass-dir.E {
+      top: 50%; left: 18px; transform: translateY(-50%);
+      font-size: 12px; color: #64748b;
+    }
+    .compass-dir.W {
+      top: 50%; right: 18px; transform: translateY(-50%);
+      font-size: 12px; color: #64748b;
+    }
+    /* الإبرة */
+    .needle-wrap {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 1.0s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 2;
+    }
+    .needle {
+      position: relative; width: 10px; height: 150px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .needle-top {
+      width: 0; height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 75px solid var(--gold);
+      filter: drop-shadow(0 0 10px rgba(245,158,11,0.9));
+    }
+    .needle-bot {
+      width: 0; height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 75px solid #1e3a5f;
+    }
+    /* مركز الإبرة */
+    .needle-center-dot {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px; height: 18px; border-radius: 50%;
+      background: radial-gradient(circle, #fff 30%, #94a3b8 100%);
+      border: 3px solid #060c18;
+      box-shadow: 0 0 12px rgba(255,255,255,0.5);
+      z-index: 3;
+    }
+    /* أيقونة الكعبة */
+    .kaaba-icon {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 24px; z-index: 1;
+      filter: drop-shadow(0 0 8px rgba(245,158,11,0.6));
+    }
+
+    /* بطاقة المعلومات */
+    .qibla-info-card {
+      width: 100%; max-width: 300px;
+      background: linear-gradient(145deg, #0d1729, #060c18);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 22px; padding: 20px 24px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .qibla-degree-display {
+      display: flex; align-items: baseline;
+      justify-content: center; gap: 4px;
+    }
+    .qibla-degree {
+      font-size: 52px; font-weight: 900;
+      font-family: monospace; color: var(--gold);
+      line-height: 1; direction: ltr;
+      text-shadow: 0 0 25px rgba(245,158,11,0.4);
+    }
+    .qibla-degree-symbol {
+      font-size: 24px; color: rgba(245,158,11,0.6);
+      font-family: monospace;
+    }
+    .qibla-degree-label {
+      font-size: 11px; color: #475569; font-weight: 700;
+      margin-top: 4px; letter-spacing: 1px;
+    }
+    .qibla-divider {
+      width: 40px; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(245,158,11,0.4), transparent);
+      margin: 12px auto;
+    }
+    .qibla-direction-text {
+      font-size: 14px; color: #94a3b8; font-weight: 600;
+      line-height: 1.6;
+    }
+    .qibla-status {
+      font-size: 11px; margin-top: 14px; padding: 6px 16px;
+      border-radius: 20px; display: inline-flex;
+      align-items: center; gap: 6px; font-weight: 800;
+    }
+    .qibla-status.active { background: rgba(34,197,94,0.1); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+    .qibla-status.inactive { background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .qibla-status.loading { background: rgba(245,158,11,0.1); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+
+    .qibla-retry-btn {
+      background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05));
+      border: 1px solid rgba(245,158,11,0.3);
+      color: var(--gold); padding: 12px 28px;
+      border-radius: 25px; font-size: 13px; font-weight: 800;
+      cursor: pointer; display: none;
+      font-family: 'Cairo', sans-serif; min-height: 44px;
+    }
+
+    .qibla-tip {
+      font-size: 11px; color: #1e3a5f; text-align: center;
+      max-width: 260px; line-height: 1.8; margin: 0;
+    }
+
+    /* ═══════════════════════════════════════
+       استجابة الشاشات الصغيرة
+    ═══════════════════════════════════════ */
+    @media (max-width: 360px) {
+      .glowing-circle { width: 155px; height: 155px; }
+      .glowing-circle h1 { font-size: 44px; }
+      .menu-item { padding: 16px 8px; min-height: 88px; }
+      .menu-item i { font-size: 26px; }
+      .podium-col.first .podium-avatar { width: 56px; height: 56px; }
+      .prayer-text-max { font-size: 16px; }
+      .qibla-compass-ring { width: 240px; height: 240px; }
+    }
+    @media (min-width: 600px) {
+      .menu-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- نافذة تقبل الله -->
+  <div id="modal-accept" class="modal-accept" role="dialog" aria-modal="true">
+    <i class="fa-solid fa-circle-check" style="font-size:100px; color:#22c55e; margin-bottom:25px; filter:drop-shadow(0 0 20px #22c55e);"></i>
+    <h2 style="font-size:36px; color:var(--gold); font-weight:900; margin:0 0 20px 0;">تقبل الله طاعاتكم</h2>
+    <button class="btn-lux" style="width:220px;" onclick="closeModal()">إغلاق</button>
+  </div>
+
+  <!-- شاشة الدخول -->
+  <div id="intro" role="main">
+    <div class="intro-content">
+      <i class="fa-solid fa-mosque main-icon-intro" aria-hidden="true"></i>
+      <h1 style="color:var(--gold); font-weight:900; font-size:40px; margin:0 0 8px 0;">أنوار الهدى</h1>
+      <p style="font-weight:bold; color:#94a3b8; margin-bottom:30px; line-height:1.8;">
+        اللهم صل على محمد وآل محمد صلى الله عليه وسلم<br>الفاتحة لروح المرحوم علي محمد
+      </p>
+      <button class="btn-lux" onclick="enterPlatform()">دخول المنصة</button>
+      <div id="adm-status-intro"><i class="fa-solid fa-crown" aria-hidden="true"></i> لقد أصبحت أدمن الآن ✅</div>
+      <button onclick="adminLogin()" id="admin-login-btn"
+        style="background:none; border:none; color:transparent; margin-top:50px; cursor:pointer;
+               font-weight:bold; font-size:1px; width:60px; height:30px;"
+        aria-hidden="true">•</button>
+    </div>
+  </div>
+
+  <!-- الهيدر -->
+  <header>
+    <button id="back-btn" class="back-btn-ui" onclick="navTo('main')" aria-label="العودة للقائمة">
+      <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    </button>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <b style="color:var(--gold); font-size:19px; font-weight:900;" id="h-title">أنوار الهدى</b>
+      <div class="online-indicator" aria-live="polite">
+        <i class="fa-solid fa-circle fa-beat" style="font-size:8px;" aria-hidden="true"></i>
+        <span id="online-count">1</span>
+      </div>
+    </div>
+    <div id="u-display" style="font-size:13px; font-weight:900; color:var(--cyan); max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+  </header>
+
+  <!-- القائمة الرئيسية -->
+  <div id="page-main" class="page active-page">
+    <div class="menu-grid" style="margin-top:12px;">
+      <div class="menu-item" onclick="navTo('istighfar')" role="button">
+        <i class="fa-solid fa-hands-praying" aria-hidden="true"></i><b>اكثر مستغفر</b>
+      </div>
+      <div class="menu-item" onclick="navTo('qibla')" role="button">
+        <i class="fa-solid fa-compass" aria-hidden="true"></i><b>بوصلة القبلة</b>
+      </div>
+      <div class="menu-item" onclick="navTo('qaza')" role="button">
+        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i><b>قضاء الصلوات</b>
+      </div>
+      <div class="menu-item" onclick="navTo('azkar')" role="button">
+        <i class="fa-solid fa-book-quran" aria-hidden="true"></i><b>الأذكار اليومية</b>
+      </div>
+      <div class="menu-item" onclick="navTo('patient')" role="button">
+        <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><b>دعاء المريض</b>
+      </div>
+      <div class="menu-item" onclick="navTo('dead')" role="button">
+        <i class="fa-solid fa-dove" aria-hidden="true"></i><b>أمواتنا</b>
+      </div>
+      <div class="menu-item" onclick="navTo('tasbih')" role="button">
+        <i class="fa-solid fa-calculator" aria-hidden="true"></i><b>التسبيح</b>
+      </div>
+      <div class="menu-item" onclick="navTo('polls')" role="button">
+        <i class="fa-solid fa-chart-bar" aria-hidden="true"></i><b>الاستفتاءات</b>
+      </div>
+    </div>
+
+    <!-- زر تواصل معنا -->
+    <a href="https://wa.me/9647714301296" target="_blank" class="contact-btn" style="margin-top:16px;">
+      <i class="fa-brands fa-whatsapp"></i>
+      تواصل معنا
+    </a>
+  </div>
+
+  <!-- الاستغفار الجماعي -->
+  <div id="page-istighfar" class="page">
+    <div class="card">
+      <div class="ist-header-section">
+        <div class="ist-section-label">HALL OF FAME</div>
+        <div class="ist-title">أكثر المستغفرين اليوم</div>
+        <div class="ist-date-badge">
+          <i class="fa-solid fa-calendar-day" style="font-size:10px;" aria-hidden="true"></i>
+          <span id="today-date-label">--</span>
+        </div>
+      </div>
+
+      <!-- منصة المتصدرين الثلاثة الأوائل -->
+      <div class="podium-stage">
+        <!-- المركز الثاني (يسار) -->
+        <div class="podium-col second">
+          <div class="podium-avatar">
+            <div class="rank-badge-top r2">2</div>
+            <span class="avatar-initials" id="avatar-2">-</span>
+          </div>
+          <div class="podium-name-text" id="name-2">--</div>
+          <div class="podium-count-badge" id="count-2"></div>
+          <div class="podium-base"><span class="podium-rank-label">2nd</span></div>
+        </div>
+
+        <!-- المركز الأول (وسط) -->
+        <div class="podium-col first">
+          <div class="podium-avatar">
+            <div class="rank-badge-top r1">1</div>
+            <span class="avatar-initials" id="avatar-1">-</span>
+          </div>
+          <div class="podium-name-text" id="name-1">--</div>
+          <div class="podium-count-badge" id="count-1"></div>
+          <div class="podium-base"><span class="podium-rank-label">1st</span></div>
+        </div>
+
+        <!-- المركز الثالث (يمين) -->
+        <div class="podium-col third">
+          <div class="podium-avatar">
+            <div class="rank-badge-top r3">3</div>
+            <span class="avatar-initials" id="avatar-3">-</span>
+          </div>
+          <div class="podium-name-text" id="name-3">--</div>
+          <div class="podium-count-badge" id="count-3"></div>
+          <div class="podium-base"><span class="podium-rank-label">3rd</span></div>
+        </div>
+      </div>
+
+      <!-- قائمة المتصدرين 4-10 -->
+      <div class="leaderboard-list" id="lb-extra-list"></div>
+
+      <div class="total-ist-bar">
+        <div>
+          <div class="total-ist-label">إجمالي استغفار العالم</div>
+          <div class="total-ist-num" id="ist-count" aria-live="polite">0</div>
+        </div>
+        <div style="text-align:left;">
+          <div class="total-ist-label">ينتهي خلال</div>
+          <div id="timer" style="color:#ff6b6b; font-family:monospace; font-weight:900; font-size:18px; direction:ltr;" aria-live="off">00:00:00</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <!-- تعديل: إزالة ✨ والإبقاء على النص فقط -->
+      <div class="glowing-circle" onclick="doIst()" role="button" aria-label="استغفر الله">
+        <span style="font-size:22px; font-weight:900; color:#fff; pointer-events:none;">استغفر الله</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- التسبيح -->
+  <div id="page-tasbih" class="page">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:4px;">
+      <div class="glowing-circle" id="tasbih-akbar" onclick="incT('akbar')"
+           role="button" aria-label="الله أكبر">
+        <h1 id="cnt-akbar">0</h1>
+        <span>الله أكبر (34)</span>
+      </div>
+      <div class="glowing-circle" id="tasbih-hamd" onclick="incT('hamd')"
+           style="border-top-color:var(--gold); border-bottom-color:var(--gold);"
+           role="button" aria-label="الحمد لله">
+        <h1 id="cnt-hamd">0</h1>
+        <span>الحمد لله (33)</span>
+      </div>
+      <div class="glowing-circle" id="tasbih-subhan" onclick="incT('subhan')"
+           style="border-top-color:#22c55e; border-bottom-color:#22c55e;"
+           role="button" aria-label="سبحان الله">
+        <h1 id="cnt-subhan">0</h1>
+        <span>سبحان الله (33)</span>
+      </div>
+    </div>
+    <button class="btn-lux" style="background:#7f1d1d; border-radius:0 0 15px 15px; max-width:100%;"
+            onclick="resetT()">تصفير العدادات</button>
+  </div>
+
+  <!-- قضاء الصلوات -->
+  <div id="page-qaza" class="page">
+    <div class="card">
+      <h3 style="margin:0 0 15px 0; color:var(--gold); text-align:center;">إعداد جدول القضاء</h3>
+      <div style="display:flex; gap:10px;">
+        <input type="number" id="q-y" placeholder="سنوات" min="0" max="100" inputmode="numeric">
+        <input type="number" id="q-m" placeholder="أشهر" min="0" max="11" inputmode="numeric">
+      </div>
+      <button class="btn-lux" onclick="initQaza()">توليد الجدول</button>
+    </div>
+    <div id="qaza-list-box"></div>
+  </div>
+
+  <!-- المرضى -->
+  <div id="page-patient" class="page">
+    <div class="card" style="background:rgba(0,210,255,0.05); border-color:var(--cyan); text-align:center;">
+      <p style="font-weight:900; margin:0; font-size:17px; color:var(--cyan);">
+        أدام الله علينا وعليكم ثوب الصحة والعافية
+      </p>
+    </div>
+
+    <!-- إضافة مريض (أدمن) -->
+    <div id="admin-p-box" class="card admin-only">
+      <input type="text" id="p-in" placeholder="الاسم...">
+      <textarea id="p-note" placeholder="ملاحظة..."></textarea>
+      <button class="btn-lux" onclick="addP()">نشر</button>
+    </div>
+
+    <!-- الملاحظات المنشورة (للجميع) -->
+    <div id="published-notes-section"></div>
+
+    <!-- قائمة المرضى -->
+    <div id="p-list"></div>
+
+    <!-- إدارة الملاحظات (أدمن) -->
+    <div id="admin-notes-manage" class="admin-only"></div>
+  </div>
+
+  <!-- أمواتنا -->
+  <div id="page-dead" class="page">
+    <div id="admin-d-box" class="card admin-only" style="border-color:var(--gold);">
+      <input type="text" id="d-in" placeholder="الاسم...">
+      <button class="btn-lux" onclick="addD()">تثبيت</button>
+    </div>
+    <div id="d-list"></div>
+  </div>
+
+  <!-- بوصلة القبلة - تصميم جديد -->
+  <div id="page-qibla" class="page">
+    <div class="qibla-wrapper">
+
+      <!-- البوصلة -->
+      <div class="qibla-compass-ring">
+        <div class="compass-outer-ring"></div>
+        <div class="compass-face"></div>
+
+        <!-- اتجاهات -->
+        <span class="compass-dir N">N</span>
+        <span class="compass-dir S">S</span>
+        <span class="compass-dir E">E</span>
+        <span class="compass-dir W">W</span>
+
+        <!-- الإبرة -->
+        <div class="needle-wrap" id="needle-wrap">
+          <div class="needle">
+            <div class="needle-top"></div>
+            <div class="needle-bot"></div>
+          </div>
+          <div class="needle-center-dot"></div>
+        </div>
+
+        <!-- أيقونة الكعبة -->
+        <div class="kaaba-icon">🕋</div>
+      </div>
+
+      <!-- بطاقة المعلومات -->
+      <div class="qibla-info-card">
+        <div class="qibla-degree-display">
+          <div class="qibla-degree" id="qibla-deg">---</div>
+          <div class="qibla-degree-symbol" id="qibla-deg-sym"></div>
+        </div>
+        <div class="qibla-degree-label">اتجاه القبلة</div>
+        <div class="qibla-divider"></div>
+        <div class="qibla-direction-text" id="qibla-dir-text">جاري تحديد موقعك...</div>
+        <div class="qibla-status loading" id="qibla-status">
+          <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+          جاري التحديد
+        </div>
+      </div>
+
+      <button class="qibla-retry-btn" id="qibla-retry" onclick="startQibla()">
+        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> إعادة المحاولة
+      </button>
+
+      <p class="qibla-tip">
+        يعتمد على موقعك الجغرافي وحساسة البوصلة في هاتفك
+      </p>
+    </div>
+  </div>
+
+  <!-- الأذكار -->
+  <div id="page-azkar" class="page">
+    <div id="admin-z-box" class="card admin-only">
+      <input type="text" id="z-in" placeholder="ذكر...">
+      <button class="btn-lux" onclick="addZ()">نشر</button>
+    </div>
+    <div id="z-list" style="flex:1; overflow-y:auto;"></div>
+  </div>
+
+  <!-- الاستفتاءات -->
+  <div id="page-polls" class="page">
+    <!-- نموذج إنشاء استفتاء (أدمن) -->
+    <div id="admin-poll-box" class="card admin-only poll-admin-box">
+      <h3 style="margin:0 0 14px 0; color:var(--gold); font-size:16px; font-weight:900;">
+        <i class="fa-solid fa-plus-circle"></i> إنشاء استفتاء جديد
+      </h3>
+      <textarea id="poll-question-input" placeholder="السؤال..." style="min-height:70px;"></textarea>
+      <div id="poll-options-container">
+        <div class="poll-option-input-row">
+          <input type="text" class="poll-opt-inp" placeholder="خيار 1...">
+          <button class="btn-add-option" onclick="removePollOption(this)">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+        <div class="poll-option-input-row">
+          <input type="text" class="poll-opt-inp" placeholder="خيار 2...">
+          <button class="btn-add-option" onclick="removePollOption(this)">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      </div>
+      <button class="btn-add-option" style="width:100%; margin-bottom:10px; margin-top:4px;" onclick="addPollOption()">
+        <i class="fa-solid fa-plus"></i> إضافة خيار
+      </button>
+      <button class="btn-lux" onclick="publishPoll()">نشر الاستفتاء</button>
+    </div>
+
+    <!-- قائمة الاستفتاءات -->
+    <div id="polls-list"></div>
+  </div>
+
+  <script>
+  /*
+   * ─────────────────────────────────────────────────────────
+   *  أنوار الهدى V53
+   *  التحسينات: لوحة متصدرين جديدة، بوصلة جديدة، زر استغفار نظيف،
+   *  ملاحظات مع نشر/حذف، قسم استفتاءات، زر تواصل معنا
+   * ─────────────────────────────────────────────────────────
+   */
+
+  /* ═══════════════════════════════════════
+     تهيئة Firebase
+  ═══════════════════════════════════════ */
+  const fbCfg = {
+    apiKey:            "AIzaSyBHC23GPU0us79BGsj48jrCi23EHtHL8f0",
+    authDomain:        "qurankhatma-83d5c.firebaseapp.com",
+    databaseURL:       "https://qurankhatma-83d5c-default-rtdb.firebaseio.com",
+    projectId:         "qurankhatma-83d5c",
+    storageBucket:     "qurankhatma-83d5c.firebasestorage.app",
+    messagingSenderId: "1024153202405",
+    appId:             "1:1024153202405:web:ee14062efe744c8fcc2e0c"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(fbCfg);
+  }
+  const db = firebase.database();
+
+  /* ═══════════════════════════════════════
+     بيانات المستخدم
+  ═══════════════════════════════════════ */
+  let user = null;
+  let userId = null;
+  let isAdmin = false;
+
+  try {
+    user   = localStorage.getItem("u_name") || null;
+    userId = localStorage.getItem("u_id")   || ("u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7));
+    localStorage.setItem("u_id", userId);
+  } catch (e) {
+    userId = "u_" + Date.now();
+  }
+
+  /* ═══════════════════════════════════════
+     مخزن المستمعات
+  ═══════════════════════════════════════ */
+  const _listeners = {};
+
+  function addListener(refPath, eventType, callback) {
+    if (_listeners[refPath]) {
+      db.ref(refPath).off(eventType, _listeners[refPath]);
+    }
+    const handler = db.ref(refPath).on(eventType, callback);
+    _listeners[refPath] = handler;
+  }
+
+  function removeListener(refPath, eventType) {
+    if (_listeners[refPath]) {
+      db.ref(refPath).off(eventType, _listeners[refPath]);
+      delete _listeners[refPath];
+    }
+  }
+
+  /* ═══════════════════════════════════════
+     دخول المنصة
+  ═══════════════════════════════════════ */
+  function enterPlatform() {
+    if (!user) {
+      const input = prompt("اسمك الكريم:");
+      if (!input || !input.trim()) return;
+      user = input.trim().slice(0, 30);
+      try { localStorage.setItem("u_name", user); } catch(e) {}
+    }
+
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("u-display").textContent = user;
+
+    const onlineRef = db.ref("v50/online/" + userId);
+    onlineRef.set(user);
+    onlineRef.onDisconnect().remove();
+
+    addListener("v50/online", "value", snap => {
+      const el = document.getElementById("online-count");
+      if (el) el.textContent = snap.numChildren() || 1;
+    });
+  }
+
+  /* ═══════════════════════════════════════
+     الإدارة
+  ═══════════════════════════════════════ */
+  const _ak = atob("MzEzOTk=");
+
+  function adminLogin() {
+    Swal.fire({
+      title: 'الرمز 🔐',
+      input: 'password',
+      background: '#0d1117',
+      color: '#fff',
+      confirmButtonColor: '#f59e0b',
+      inputAttributes: { autocomplete: 'off' }
+    }).then(res => {
+      if (!res.value) return;
+      if (res.value === _ak) {
+        activateAdmin();
+      } else {
+        Swal.fire({
+          icon: 'error', title: 'الرمز خطأ',
+          html: `تواصل مع المطور<br><a href="https://wa.me/9647714301296" style="color:var(--cyan);font-weight:900;">شراء كود خاص؟</a>`,
+          background: '#0d1117', color: '#fff'
+        });
+      }
+    });
+  }
+
+  function activateAdmin() {
+    isAdmin = true;
+    document.getElementById("adm-status-intro").style.display = "block";
+    document.getElementById("admin-login-btn").style.display = "none";
+    document.querySelectorAll(".admin-only").forEach(el => el.style.display = "block");
+    if (user) {
+      document.getElementById("u-display").innerHTML =
+        `<span style="color:var(--gold);font-weight:900;">⭐ ${escHtml(user)}</span>`;
+    }
+    Swal.fire({
+      icon: 'success', title: 'تم التحقق',
+      background: '#0d1117', color: '#fff',
+      timer: 1500, showConfirmButton: false
+    });
+  }
+
+  /* ═══════════════════════════════════════
+     التنقل
+  ═══════════════════════════════════════ */
+  const PAGE_TITLES = {
+    main:      "أنوار الهدى",
+    istighfar: "الاستغفار الجماعي",
+    azkar:     "الأذكار اليومية",
+    patient:   "دعاء المريض",
+    dead:      "أمواتنا",
+    tasbih:    "التسبيح المبارك",
+    qibla:     "بوصلة القبلة",
+    qaza:      "قضاء الصلوات",
+    polls:     "الاستفتاءات"
+  };
+
+  let currentPage = "main";
+
+  function navTo(p) {
+    if (!PAGE_TITLES[p]) return;
+    if (currentPage === 'qibla' && p !== 'qibla') stopQibla();
+    currentPage = p;
+
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active-page'));
+    const targetPage = document.getElementById('page-' + p);
+    if (targetPage) targetPage.classList.add('active-page');
+
+    const backBtn = document.getElementById("back-btn");
+    backBtn.style.display = (p === 'main') ? 'none' : 'flex';
+    document.getElementById("h-title").textContent = PAGE_TITLES[p] || "أنوار الهدى";
+
+    if (p === 'istighfar') syncIst();
+    if (p === 'azkar')     syncAz();
+    if (p === 'patient')   syncPa();
+    if (p === 'dead')      syncDe();
+    if (p === 'qaza')      loadQaza();
+    if (p === 'qibla')     startQibla();
+    if (p === 'polls')     syncPolls();
+  }
+
+  /* ═══════════════════════════════════════
+     دوال مساعدة
+  ═══════════════════════════════════════ */
+  function escHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function toFirebaseKey(str) {
+    return String(str || '').replace(/[.#$/[\]\s]/g, "_").slice(0, 80);
+  }
+
+  function lsGet(key) {
+    try { return localStorage.getItem(key); } catch(e) { return null; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, val); } catch(e) {}
+  }
+
+  /* الحرف الأول للاسم */
+  function getInitial(name) {
+    if (!name || name === '--') return '?';
+    const trimmed = name.trim();
+    return trimmed.charAt(0).toUpperCase();
+  }
+
+  /* تحويل رقم إلى English digits */
+  function toEnNum(n) {
+    return String(Number(n)).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632);
+  }
+
+  /* ═══════════════════════════════════════
+     الاستغفار الجماعي - لوحة متصدرين جديدة
+  ═══════════════════════════════════════ */
+  let _countdownInterval = null;
+
+  function startCountdown() {
+    if (_countdownInterval) return;
+    _countdownInterval = setInterval(() => {
+      const timerEl = document.getElementById("timer");
+      if (!timerEl) return;
+      const now = new Date();
+      const end = new Date();
+      end.setHours(24, 0, 0, 0);
+      const diff = end - now;
+      if (diff <= 0) { timerEl.textContent = "00:00:00"; return; }
+      const h   = Math.floor(diff / 3600000).toString().padStart(2, '0');
+      const min = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+      const sec = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+      timerEl.textContent = `${h}:${min}:${sec}`;
+    }, 1000);
+  }
+
+  function syncIst() {
+    const today = new Date().toISOString().split('T')[0];
+
+    const d = new Date();
+    const dateLbl = document.getElementById("today-date-label");
+    if (dateLbl) {
+      dateLbl.textContent = d.toLocaleDateString('ar-IQ', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+
+    addListener('v50/ist/daily/' + today, 'value', snap => {
+      const data = snap.val() || { total: 0, users: {} };
+
+      const cntEl = document.getElementById("ist-count");
+      if (cntEl) cntEl.textContent = toEnNum(data.total || 0);
+
+      const usersObj = data.users || {};
+      const sorted = Object.keys(usersObj).sort((a, b) => usersObj[b] - usersObj[a]);
+
+      /* المنصة: الترتيب البصري: عمود-2(يسار) ← عمود-1(وسط) ← عمود-3(يمين) */
+      const displayMap = [
+        { colId: '2', dataIdx: 1 },
+        { colId: '1', dataIdx: 0 },
+        { colId: '3', dataIdx: 2 }
+      ];
+
+      displayMap.forEach(({ colId, dataIdx }) => {
+        const rawKey   = sorted[dataIdx] || null;
+        const dispName = rawKey ? rawKey.replace(/_/g, ' ') : '--';
+        const count    = rawKey ? (usersObj[rawKey] || 0) : 0;
+
+        const nameEl   = document.getElementById('name-'   + colId);
+        const countEl  = document.getElementById('count-'  + colId);
+        const avatarEl = document.getElementById('avatar-' + colId);
+
+        if (nameEl)  nameEl.textContent  = escHtml(dispName);
+        if (countEl) countEl.textContent = count ? toEnNum(count) + ' مرة' : '';
+        if (avatarEl) avatarEl.textContent = getInitial(dispName);
+      });
+
+      /* قائمة 4-10 */
+      const extraBox = document.getElementById('lb-extra-list');
+      if (extraBox) {
+        extraBox.innerHTML = '';
+        const extra = sorted.slice(3, 10);
+        if (extra.length > 0) {
+          extra.forEach((key, idx) => {
+            const rank     = idx + 4;
+            const dispName = key.replace(/_/g, ' ');
+            const count    = usersObj[key] || 0;
+            const initial  = getInitial(dispName);
+            extraBox.innerHTML += `
+              <div class="lb-row">
+                <div class="lb-rank-num">${toEnNum(rank)}</div>
+                <div class="lb-avatar-mini">${escHtml(initial)}</div>
+                <div class="lb-name">${escHtml(dispName)}</div>
+                <div class="lb-count">${toEnNum(count)} مرة</div>
+              </div>`;
+          });
+        }
+      }
+    });
+
+    startCountdown();
+  }
+
+  function doIst() {
+    if (!user) return;
+    const today = new Date().toISOString().split('T')[0];
+    const safe  = toFirebaseKey(user);
+
+    db.ref('v50/ist/daily/' + today).transaction(d => {
+      if (d === null) d = { total: 0, users: {} };
+      if (!d.users)   d.users = {};
+      d.total = (d.total || 0) + 1;
+      d.users[safe] = (d.users[safe] || 0) + 1;
+      return d;
+    }, err => { if (err) console.error("خطأ:", err); });
+  }
+
+  /* ═══════════════════════════════════════
+     بوصلة القبلة - يعمل تلقائياً
+  ═══════════════════════════════════════ */
+  let qiblaAngle    = 0;
+  let deviceHeading = 0;
+  let _compassHandler = null;
+
+  function calcQiblaAngle(lat, lon) {
+    const KAABA_LAT = 21.4225, KAABA_LON = 39.8262;
+    const φ1 = lat * Math.PI / 180;
+    const φ2 = KAABA_LAT * Math.PI / 180;
+    const Δλ = (KAABA_LON - lon) * Math.PI / 180;
+    const y  = Math.sin(Δλ) * Math.cos(φ2);
+    const x  = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+    return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+  }
+
+  function getDirectionText(deg) {
+    if (deg >= 337.5 || deg < 22.5)  return 'شمال';
+    if (deg < 67.5)  return 'شمال شرق';
+    if (deg < 112.5) return 'شرق';
+    if (deg < 157.5) return 'جنوب شرق';
+    if (deg < 202.5) return 'جنوب';
+    if (deg < 247.5) return 'جنوب غرب';
+    if (deg < 292.5) return 'غرب';
+    return 'شمال غرب';
+  }
+
+  function updateNeedle() {
+    const wrap = document.getElementById('needle-wrap');
+    if (!wrap) return;
+    const angle = ((qiblaAngle - deviceHeading) + 360) % 360;
+    wrap.style.transform = `rotate(${angle}deg)`;
+  }
+
+  function stopQibla() {
+    if (_compassHandler) {
+      window.removeEventListener('deviceorientationabsolute', _compassHandler, true);
+      window.removeEventListener('deviceorientation', _compassHandler, true);
+      _compassHandler = null;
+    }
+  }
+
+  function startCompassListener() {
+    stopQibla();
+    _compassHandler = (e) => {
+      let heading = 0;
+      if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+        heading = e.webkitCompassHeading;
+      } else if (e.absolute && typeof e.alpha === 'number') {
+        heading = (360 - e.alpha + 360) % 360;
+      } else if (typeof e.alpha === 'number') {
+        heading = (360 - e.alpha + 360) % 360;
+      }
+      deviceHeading = heading;
+      updateNeedle();
+    };
+    window.addEventListener('deviceorientationabsolute', _compassHandler, true);
+    window.addEventListener('deviceorientation', _compassHandler, true);
+  }
+
+  function setQiblaUI(angle) {
+    const degEl = document.getElementById('qibla-deg');
+    const symEl = document.getElementById('qibla-deg-sym');
+    const dirEl = document.getElementById('qibla-dir-text');
+    if (degEl) degEl.textContent = toEnNum(Math.round(angle));
+    if (symEl) symEl.textContent = '°';
+    if (dirEl) dirEl.textContent = `اتجاه القبلة: ${getDirectionText(angle)}`;
+  }
+
+  function setStaticQibla(statusEl) {
+    if (!statusEl) return;
+    statusEl.className = 'qibla-status inactive';
+    statusEl.innerHTML = '<i class="fa-solid fa-compass"></i> اتجاه ثابت';
+    updateNeedle();
+  }
+
+  function startQibla() {
+    const statusEl  = document.getElementById('qibla-status');
+    const retryBtn  = document.getElementById('qibla-retry');
+    const degEl     = document.getElementById('qibla-deg');
+    const symEl     = document.getElementById('qibla-deg-sym');
+    const dirEl     = document.getElementById('qibla-dir-text');
+    if (!statusEl) return;
+
+    /* إعادة تعيين الواجهة */
+    statusEl.className = 'qibla-status loading';
+    statusEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> جاري التحديد';
+    if (retryBtn)  retryBtn.style.display = 'none';
+    if (degEl)     degEl.textContent = '---';
+    if (symEl)     symEl.textContent = '';
+    if (dirEl)     dirEl.textContent = 'جاري تحديد موقعك...';
+
+    /* إذا كان المتصفح لا يدعم Geolocation نستخدم موقع السليمانية افتراضياً */
+    if (!navigator.geolocation) {
+      qiblaAngle = calcQiblaAngle(35.5578, 45.4329); /* السليمانية */
+      setQiblaUI(qiblaAngle);
+      setStaticQibla(statusEl);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        qiblaAngle = calcQiblaAngle(pos.coords.latitude, pos.coords.longitude);
+        setQiblaUI(qiblaAngle);
+
+        if (window.DeviceOrientationEvent) {
+          if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+            /* iOS 13+ */
+            DeviceOrientationEvent.requestPermission()
+              .then(state => {
+                if (state === 'granted') {
+                  startCompassListener();
+                  statusEl.className = 'qibla-status active';
+                  statusEl.innerHTML = '<i class="fa-solid fa-circle"></i> البوصلة نشطة';
+                } else {
+                  setStaticQibla(statusEl);
+                }
+              })
+              .catch(() => setStaticQibla(statusEl));
+          } else {
+            startCompassListener();
+            statusEl.className = 'qibla-status active';
+            statusEl.innerHTML = '<i class="fa-solid fa-circle"></i> البوصلة نشطة';
+          }
+        } else {
+          setStaticQibla(statusEl);
+        }
+        updateNeedle();
+      },
+      _err => {
+        /* فشل تحديد الموقع: استخدم موقع السليمانية افتراضياً بدون طلب من المستخدم */
+        qiblaAngle = calcQiblaAngle(35.5578, 45.4329);
+        setQiblaUI(qiblaAngle);
+        statusEl.className = 'qibla-status inactive';
+        statusEl.innerHTML = '<i class="fa-solid fa-location-slash"></i> موقع تقديري';
+        if (dirEl) dirEl.textContent = `اتجاه القبلة: ${getDirectionText(qiblaAngle)} (تقريبي)`;
+        if (retryBtn) retryBtn.style.display = 'block';
+        updateNeedle();
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  }
+
+  /* ═══════════════════════════════════════
+     قضاء الصلوات
+  ═══════════════════════════════════════ */
+  const PRAYER_NAMES = {
+    fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء"
+  };
+
+  function defaultQazaData() {
+    return {
+      fajr:    { total: 0, done: 0 },
+      dhuhr:   { total: 0, done: 0 },
+      asr:     { total: 0, done: 0 },
+      maghrib: { total: 0, done: 0 },
+      isha:    { total: 0, done: 0 }
+    };
+  }
+
+  function loadQazaData() {
+    try {
+      const raw = lsGet("qaza_v2");
+      if (!raw) return defaultQazaData();
+      const parsed = JSON.parse(raw);
+      const def = defaultQazaData();
+      for (const k of Object.keys(def)) {
+        if (!parsed[k] || typeof parsed[k].total !== 'number' || typeof parsed[k].done !== 'number') {
+          parsed[k] = def[k];
+        }
+        parsed[k].total = Math.max(0, parsed[k].total);
+        parsed[k].done  = Math.max(0, Math.min(parsed[k].done, parsed[k].total));
+      }
+      return parsed;
+    } catch(e) {
+      return defaultQazaData();
+    }
+  }
+
+  let qData = loadQazaData();
+
+  function saveQ() { lsSet("qaza_v2", JSON.stringify(qData)); }
+
+  function initQaza() {
+    const y = parseInt(document.getElementById("q-y").value) || 0;
+    const m = parseInt(document.getElementById("q-m").value) || 0;
+    const t = (y * 365) + (m * 30);
+    if (t <= 0) {
+      Swal.fire({ icon: 'warning', title: 'أدخل مدة صحيحة', background: '#0d1117', color: '#fff', timer: 2000, showConfirmButton: false });
+      return;
+    }
+    const hasData = Object.values(qData).some(v => v.total > 0);
+    if (hasData) {
+      Swal.fire({
+        title: 'إعادة تعيين الجدول؟', text: 'سيتم مسح التقدم الحالي',
+        icon: 'warning', background: '#0d1117', color: '#fff',
+        showCancelButton: true, confirmButtonColor: '#f59e0b',
+        cancelButtonColor: '#334155', confirmButtonText: 'نعم، أعِد التعيين',
+        cancelButtonText: 'إلغاء'
+      }).then(res => { if (res.isConfirmed) applyQazaInit(t); });
+    } else {
+      applyQazaInit(t);
+    }
+  }
+
+  function applyQazaInit(t) {
+    for (const k in qData) { qData[k].total = t; qData[k].done = 0; }
+    saveQ(); loadQaza();
+  }
+
+  function loadQaza() {
+    const box = document.getElementById("qaza-list-box");
+    if (!box) return;
+    box.innerHTML = "";
+    for (const k in PRAYER_NAMES) {
+      const entry     = qData[k] || { total: 0, done: 0 };
+      const remaining = entry.total - entry.done;
+      const pct       = entry.total > 0 ? Math.min(100, (entry.done / entry.total) * 100) : 0;
+      box.innerHTML += `
+        <div class="qaza-card">
+          <div class="qaza-header">
+            <span class="qaza-title">${PRAYER_NAMES[k]}</span>
+            <span class="qaza-count">متبقي: ${toEnNum(remaining)}</span>
+          </div>
+          <div class="qaza-progress-bg">
+            <div class="qaza-progress-fill" style="width:${pct.toFixed(2)}%"></div>
+          </div>
+          <div class="qaza-btn-row">
+            <button class="qaza-btn-done" onclick="upQ('${k}', 1)">✔ تم قضاؤها</button>
+            <button class="qaza-btn-undo" title="تراجع" onclick="upQ('${k}', -1)">↩</button>
+          </div>
+        </div>`;
+    }
+  }
+
+  function upQ(k, v) {
+    if (!qData[k]) return;
+    if (v === 1 && qData[k].done < qData[k].total)  qData[k].done++;
+    else if (v === -1 && qData[k].done > 0)          qData[k].done--;
+    else return;
+    saveQ(); loadQaza();
+  }
+
+  /* ═══════════════════════════════════════
+     المرضى - مع دعم نشر الملاحظات
+  ═══════════════════════════════════════ */
+  function syncPa() {
+    addListener('v50/patients', 'value', snap => {
+      const box      = document.getElementById("p-list");
+      const pubNotes = document.getElementById("published-notes-section");
+      const admNotes = document.getElementById("admin-notes-manage");
+      if (!box) return;
+
+      box.innerHTML = "";
+      if (pubNotes) pubNotes.innerHTML = "";
+      if (admNotes && isAdmin) admNotes.innerHTML = "";
+
+      snap.forEach(child => {
+        const p    = child.val() || {};
+        const key  = child.key;
+        const hP   = lsGet("p_p_" + key);
+        const name = escHtml(p.name || '');
+        const cnt  = p.count || 0;
+        const note = p.note  || '';
+        const published = p.published === true;
+
+        /* الملاحظة المنشورة تظهر في الأعلى للجميع */
+        if (note && published && pubNotes) {
+          pubNotes.innerHTML += `
+            <div class="patient-note-published">
+              <div class="patient-note-published-label">
+                <i class="fa-solid fa-bullhorn" style="margin-left:4px;"></i> ملاحظة
+              </div>
+              <div class="patient-note-text">${escHtml(note)}</div>
+            </div>`;
+        }
+
+        /* لوحة إدارة الملاحظة (الأدمن فقط) */
+        if (isAdmin && note && admNotes) {
+          admNotes.innerHTML += `
+            <div class="admin-note-card">
+              <div class="admin-note-status-row">
+                <span class="note-status-badge ${published ? 'published' : 'draft'}">
+                  ${published ? 'منشور' : 'مسودة'}
+                </span>
+                <span style="font-size:12px; color:#64748b; flex:1;">ملاحظة: ${escHtml(name)}</span>
+              </div>
+              <div style="font-size:13px; color:#94a3b8; margin-bottom:10px; line-height:1.7;">${escHtml(note)}</div>
+              <div class="admin-note-actions">
+                ${published
+                  ? `<button class="btn-unpublish-note" onclick="toggleNotePublish('${key}', false)">إلغاء النشر</button>`
+                  : `<button class="btn-publish-note" onclick="toggleNotePublish('${key}', true)">نشر</button>`
+                }
+                <button class="btn-delete-note" onclick="delEntry('v50/patients','${key}')" title="حذف">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>`;
+        }
+
+        /* بطاقة المريض */
+        const voteBtn = hP
+          ? `<b style="color:var(--gold)">تم تسجيل دعائك ✅</b>`
+          : `<button onclick="votePa('${key}')" class="btn-lux" style="background:#22c55e;">أمّنت (${toEnNum(cnt)})</button>`;
+
+        const delBtn = isAdmin
+          ? `<button onclick="delEntry('v50/patients','${key}')" style="background:#7f1d1d; border:none; color:white; padding:10px; border-radius:12px; margin-top:10px; width:100%; cursor:pointer; font-family:Cairo,sans-serif; font-weight:800; min-height:44px;">حذف</button>`
+          : '';
+
+        box.innerHTML += `
+          <div class="card" style="border-right:6px solid var(--cyan);">
+            <div style="text-align:center; font-weight:800; margin-bottom:10px;">
+              ادعوا لأخيكم في الله <span class="name-black-box">${name}</span>
+            </div>
+            <div class="prayer-text-max">
+              "اللهم اشفِ عبدك
+              <span style="color:var(--cyan); font-weight:900;">(${name})</span>
+              شفاءً لا يغادر سقماً، اللهم ألبسه ثوب الصحة والعافية..."
+            </div>
+            <div style="margin-top:20px; text-align:center;">${voteBtn}${delBtn}</div>
+          </div>`;
+      });
+    });
+  }
+
+  function toggleNotePublish(key, publish) {
+    db.ref('v50/patients/' + key + '/published').set(publish);
+  }
+
+  function votePa(id) {
+    if (lsGet("p_p_" + id)) return;
+    lsSet("p_p_" + id, "1");
+    db.ref('v50/patients/' + id + '/count').transaction(c => (c || 0) + 1);
+  }
+
+  function addP() {
+    const n  = (document.getElementById("p-in").value  || '').trim();
+    const nt = (document.getElementById("p-note").value || '').trim();
+    if (!n) {
+      Swal.fire({ icon:'warning', title:'أدخل اسماً', background:'#0d1117', color:'#fff', timer:1500, showConfirmButton:false });
+      return;
+    }
+    db.ref('v50/patients').push({ name: n.slice(0,60), note: nt.slice(0,500), count: 0, published: false });
+    document.getElementById("p-in").value  = '';
+    document.getElementById("p-note").value = '';
+  }
+
+  /* ═══════════════════════════════════════
+     أمواتنا
+  ═══════════════════════════════════════ */
+  function syncDe() {
+    addListener('v50/dead', 'value', snap => {
+      const box = document.getElementById("d-list");
+      if (!box) return;
+      box.innerHTML = "";
+
+      snap.forEach(child => {
+        const d   = child.val() || {};
+        const key = child.key;
+        const hR  = lsGet("f_r_" + key);
+        const name = escHtml(d.name || '');
+        const cnt  = d.count || 0;
+
+        const voteBtn = hR
+          ? `<b style="color:var(--gold)">بارك الله فيك ✨</b>`
+          : `<button onclick="voteDe('${key}')" class="btn-lux">قرأت الفاتحة (${toEnNum(cnt)})</button>`;
+
+        const delBtn = isAdmin
+          ? `<button onclick="delEntry('v50/dead','${key}')" style="background:#7f1d1d; border:none; color:white; padding:10px; border-radius:12px; margin-top:15px; width:100%; cursor:pointer; font-family:Cairo,sans-serif; font-weight:800; min-height:44px;">حذف</button>`
+          : '';
+
+        box.innerHTML += `
+          <div class="card" style="border-right:6px solid var(--gold);">
+            <div style="text-align:center; color:var(--cyan); font-weight:bold; margin-bottom:10px;">الفاتحة على روح المرحوم</div>
+            <div style="text-align:center; color:var(--gold); font-weight:900; font-size:26px; margin:10px 0;">${name}</div>
+            <div class="quran-text">
+              بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ (١) الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ (٢)
+              الرَّحْمَنِ الرَّحِيمِ (٣) مَالِكِ يَوْمِ الدِّينِ (٤) إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ (٥)
+              اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ (٦) صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ
+              غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ (٧)
+            </div>
+            <div style="margin-top:20px; text-align:center;">${voteBtn}${delBtn}</div>
+          </div>`;
+      });
+    });
+  }
+
+  function voteDe(id) {
+    if (lsGet("f_r_" + id)) return;
+    lsSet("f_r_" + id, "1");
+    db.ref('v50/dead/' + id + '/count').transaction(c => (c || 0) + 1);
+  }
+
+  function addD() {
+    const n = (document.getElementById("d-in").value || '').trim();
+    if (!n) return;
+    db.ref('v50/dead').once('value', snap => {
+      if (snap.numChildren() >= 1) {
+        Swal.fire({ icon:'info', title:'ملاحظة', text:'يُسمح بتثبيت اسم واحد فقط في الوقت الحالي', background:'#0d1117', color:'#fff', timer:2500, showConfirmButton:false });
+        return;
+      }
+      db.ref('v50/dead').push({ name: n.slice(0,60), count: 0 });
+      document.getElementById("d-in").value = '';
+    });
+  }
+
+  /* ═══════════════════════════════════════
+     حذف مشترك
+  ═══════════════════════════════════════ */
+  function delEntry(path, key) {
+    Swal.fire({
+      title: 'تأكيد الحذف', icon: 'warning',
+      background: '#0d1117', color: '#fff',
+      showCancelButton: true, confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#334155', confirmButtonText: 'نعم، احذف',
+      cancelButtonText: 'إلغاء'
+    }).then(res => {
+      if (res.isConfirmed) db.ref(path + '/' + key).remove();
+    });
+  }
+
+  /* ═══════════════════════════════════════
+     الأذكار
+  ═══════════════════════════════════════ */
+  function syncAz() {
+    addListener('v50/azkar', 'value', snap => {
+      const box = document.getElementById("z-list");
+      if (!box) return;
+      box.innerHTML = "";
+
+      snap.forEach(c => {
+        const z   = c.val() || {};
+        const key = c.key;
+        const hL  = lsGet("z_l_" + key);
+        const hD  = lsGet("z_d_" + key);
+
+        const likesCnt = toEnNum(z.likes || 0);
+        const doneCnt  = toEnNum(z.done  || 0);
+
+        const delBtn = isAdmin
+          ? `<button onclick="delEntry('v50/azkar','${key}')" style="background:#7f1d1d; border:none; color:#fff; border-radius:12px; padding:0 14px; cursor:pointer; font-family:Cairo,sans-serif; font-weight:800; min-height:38px;">حذف</button>`
+          : '';
+
+        box.innerHTML += `
+          <div class="card">
+            <b>📿 ${escHtml(z.text || '')}</b>
+            <div class="zekr-btn-container">
+              <button id="l-${key}" class="btn-action-pro ${hL ? 'active-like' : ''}"
+                onclick="voteAz('${key}','likes','z_l_${key}','l-${key}','active-like')">
+                <i class="fa-solid fa-thumbs-up"></i> إعجاب (${likesCnt})
+              </button>
+              <button id="d-${key}" class="btn-action-pro ${hD ? 'active-done' : ''}"
+                onclick="voteAz('${key}','done','z_d_${key}','d-${key}','active-done')">
+                <i class="fa-solid fa-check-double"></i> أكملت (${doneCnt})
+              </button>
+              ${delBtn}
+            </div>
+          </div>`;
+      });
+    });
+  }
+
+  function voteAz(id, field, lsKey, btnId, cls) {
+    if (lsGet(lsKey)) return;
+    lsSet(lsKey, "1");
+    const btn = document.getElementById(btnId);
+    if (btn) btn.classList.add(cls);
+    db.ref(`v50/azkar/${id}/${field}`).transaction(v => (v || 0) + 1);
+  }
+
+  function addZ() {
+    const inp = document.getElementById("z-in");
+    const txt = (inp.value || '').trim();
+    if (!txt) return;
+    db.ref('v50/azkar').push({ text: txt.slice(0,300), likes: 0, done: 0 });
+    inp.value = "";
+  }
+
+  /* ═══════════════════════════════════════
+     التسبيح
+  ═══════════════════════════════════════ */
+  const TASBIH_CONFIG = {
+    akbar:  { max: 34, storageKey: 'tsb_akbar',  counterId: 'cnt-akbar'  },
+    hamd:   { max: 33, storageKey: 'tsb_hamd',   counterId: 'cnt-hamd'   },
+    subhan: { max: 33, storageKey: 'tsb_subhan', counterId: 'cnt-subhan' }
+  };
+
+  function loadTasbih() {
+    for (const [id, cfg] of Object.entries(TASBIH_CONFIG)) {
+      const saved = parseInt(lsGet(cfg.storageKey) || '0') || 0;
+      const el = document.getElementById(cfg.counterId);
+      if (el) el.textContent = Math.min(saved, cfg.max);
+    }
+  }
+
+  function incT(id) {
+    const cfg = TASBIH_CONFIG[id];
+    if (!cfg) return;
+    const el = document.getElementById(cfg.counterId);
+    if (!el) return;
+    let v = parseInt(el.textContent) || 0;
+    if (v >= cfg.max) return;
+    v++;
+    el.textContent = v;
+    lsSet(cfg.storageKey, v);
+    if (v === cfg.max) {
+      setTimeout(() => {
+        document.getElementById("modal-accept").style.display = "flex";
+      }, 150);
+    }
+  }
+
+  function closeModal() {
+    document.getElementById("modal-accept").style.display = "none";
+  }
+
+  function resetT() {
+    Swal.fire({
+      title: 'تصفير العدادات؟', icon: 'warning',
+      background: '#0d1117', color: '#fff',
+      showCancelButton: true, confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#334155', confirmButtonText: 'نعم، صفّر',
+      cancelButtonText: 'إلغاء'
+    }).then(res => {
+      if (!res.isConfirmed) return;
+      for (const [id, cfg] of Object.entries(TASBIH_CONFIG)) {
+        const el = document.getElementById(cfg.counterId);
+        if (el) el.textContent = '0';
+        lsSet(cfg.storageKey, '0');
+      }
+    });
+  }
+
+  /* ═══════════════════════════════════════
+     الاستفتاءات
+  ═══════════════════════════════════════ */
+
+  /* إضافة خيار لنموذج الإنشاء */
+  function addPollOption() {
+    const container = document.getElementById('poll-options-container');
+    if (!container) return;
+    const count = container.querySelectorAll('.poll-opt-inp').length + 1;
+    const row = document.createElement('div');
+    row.className = 'poll-option-input-row';
+    row.innerHTML = `
+      <input type="text" class="poll-opt-inp" placeholder="خيار ${count}...">
+      <button class="btn-add-option" onclick="removePollOption(this)">
+        <i class="fa-solid fa-trash-can"></i>
+      </button>`;
+    container.appendChild(row);
+  }
+
+  function removePollOption(btn) {
+    const container = document.getElementById('poll-options-container');
+    if (!container) return;
+    const rows = container.querySelectorAll('.poll-option-input-row');
+    if (rows.length <= 2) {
+      Swal.fire({ icon:'info', title:'الحد الأدنى خيارين', background:'#0d1117', color:'#fff', timer:1500, showConfirmButton:false });
+      return;
+    }
+    btn.closest('.poll-option-input-row').remove();
+  }
+
+  function publishPoll() {
+    const qInput = document.getElementById('poll-question-input');
+    const question = (qInput.value || '').trim();
+    if (!question) {
+      Swal.fire({ icon:'warning', title:'أدخل السؤال', background:'#0d1117', color:'#fff', timer:1500, showConfirmButton:false });
+      return;
+    }
+
+    const optInputs = document.querySelectorAll('.poll-opt-inp');
+    const options = [];
+    optInputs.forEach(inp => {
+      const v = (inp.value || '').trim();
+      if (v) options.push(v);
+    });
+
+    if (options.length < 2) {
+      Swal.fire({ icon:'warning', title:'أدخل خيارين على الأقل', background:'#0d1117', color:'#fff', timer:1500, showConfirmButton:false });
+      return;
+    }
+
+    /* بناء خيارات مع عداد أصوات */
+    const optionsObj = {};
+    options.forEach((opt, idx) => {
+      optionsObj['opt_' + idx] = { text: opt.slice(0,200), votes: 0 };
+    });
+
+    db.ref('v50/polls').push({
+      question: question.slice(0,300),
+      options: optionsObj,
+      totalVotes: 0,
+      createdAt: Date.now()
+    }).then(() => {
+      qInput.value = '';
+      document.querySelectorAll('.poll-opt-inp').forEach(inp => inp.value = '');
+      Swal.fire({ icon:'success', title:'تم نشر الاستفتاء', background:'#0d1117', color:'#fff', timer:1500, showConfirmButton:false });
+    });
+  }
+
+  function syncPolls() {
+    addListener('v50/polls', 'value', snap => {
+      const box = document.getElementById('polls-list');
+      if (!box) return;
+      box.innerHTML = '';
+
+      if (!snap.exists() || snap.numChildren() === 0) {
+        box.innerHTML = `
+          <div class="poll-empty-state">
+            <div class="poll-empty-icon">
+              <i class="fa-solid fa-chart-bar"></i>
+            </div>
+            <div class="poll-empty-text">
+              لا توجد استفتاءات حالياً،<br>راجع مرة أخرى لاحقاً.
+            </div>
+          </div>`;
+        return;
+      }
+
+      snap.forEach(child => {
+        const poll    = child.val() || {};
+        const pollKey = child.key;
+        const question = escHtml(poll.question || '');
+        const options  = poll.options || {};
+        const totalVotes = poll.totalVotes || 0;
+
+        /* هل صوّت هذا المستخدم؟ */
+        const myVote = lsGet('poll_vote_' + pollKey);
+
+        let optionsHtml = '';
+        Object.keys(options).forEach(optKey => {
+          const opt    = options[optKey] || {};
+          const text   = escHtml(opt.text || '');
+          const votes  = opt.votes || 0;
+          const pct    = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+          const isMyVote = myVote === optKey;
+
+          optionsHtml += `
+            <button class="poll-option-btn ${myVote ? (isMyVote ? 'voted' : 'voted-other') : ''}"
+              onclick="${myVote ? '' : `votePoll('${pollKey}','${optKey}')`}"
+              style="${myVote ? 'cursor:default;' : ''}">
+              ${myVote ? `<div class="poll-result-bar" style="width:${pct}%; left:auto; right:0; background:${isMyVote ? 'rgba(245,158,11,0.15)' : 'rgba(255,255,255,0.04)'}; width:${pct}%;"></div>` : ''}
+              <span class="poll-option-text">${text}</span>
+              ${myVote ? `<span class="poll-option-pct">${toEnNum(pct)}%</span>` : ''}
+            </button>`;
+        });
+
+        const delBtn = isAdmin
+          ? `<button class="btn-delete-poll" onclick="deletePoll('${pollKey}')">
+               <i class="fa-solid fa-trash-can"></i> حذف الاستفتاء
+             </button>`
+          : '';
+
+        box.innerHTML += `
+          <div class="poll-card">
+            <div class="poll-question">${question}</div>
+            ${optionsHtml}
+            <div class="poll-meta">
+              <span class="poll-votes-count">${toEnNum(totalVotes)} صوت</span>
+              ${myVote ? '<span class="poll-voted-badge"><i class="fa-solid fa-check"></i> صوّتَ</span>' : ''}
+            </div>
+            ${delBtn}
+          </div>`;
+      });
+    });
+  }
+
+  function votePoll(pollKey, optKey) {
+    if (lsGet('poll_vote_' + pollKey)) return;
+    lsSet('poll_vote_' + pollKey, optKey);
+
+    db.ref('v50/polls/' + pollKey).transaction(poll => {
+      if (!poll) return poll;
+      if (!poll.options) poll.options = {};
+      if (!poll.options[optKey]) poll.options[optKey] = { votes: 0 };
+      poll.options[optKey].votes = (poll.options[optKey].votes || 0) + 1;
+      poll.totalVotes = (poll.totalVotes || 0) + 1;
+      return poll;
+    });
+  }
+
+  function deletePoll(pollKey) {
+    Swal.fire({
+      title: 'حذف الاستفتاء؟', icon: 'warning',
+      background: '#0d1117', color: '#fff',
+      showCancelButton: true, confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#334155', confirmButtonText: 'نعم، احذف',
+      cancelButtonText: 'إلغاء'
+    }).then(res => {
+      if (res.isConfirmed) db.ref('v50/polls/' + pollKey).remove();
+    });
+  }
+
+  /* ═══════════════════════════════════════
+     التهيئة الأولى
+  ═══════════════════════════════════════ */
+  document.addEventListener('DOMContentLoaded', () => {
+    loadTasbih();
+    document.getElementById('modal-accept').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+  });
+
+  </script>
+</body>
+</html>
